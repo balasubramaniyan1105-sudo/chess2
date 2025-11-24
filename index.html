@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Game</title>
+    <style>
+        /* Chess piece custom icons */
+        .piece-icon {
+            width: 80%;
+            height: 80%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        /* White pieces */
+        .wp { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23fff" stroke="%23000" stroke-width="1.5" stroke-linecap="round"/></svg>'); }
+        .wr { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23"/></g></svg>'); }
+        .wn { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z"/><path d="M15 15.5a.5 1.5 0 1 1-1 0 .5 1.5 0 1 1 1 0z"/></g></svg>'); }
+        .wb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g></svg>'); }
+        .wq { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.5" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/></g></svg>'); }
+        .wk { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7"/><path d="M12.5 30c5.5-3 14.5-3 20 0M12.5 33.5c5.5-3 14.5-3 20 0M12.5 37c5.5-3 14.5-3 20 0"/></g></svg>'); }
+        
+        /* Black pieces */
+        .bp { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23000" stroke="%23000" stroke-width="1.5" stroke-linecap="round"/></svg>'); }
+        .br { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23000" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23"/></g></svg>'); }
+        .bn { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23000" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z"/><path d="M15 15.5a.5 1.5 0 1 1-1 0 .5 1.5 0 1 1 1 0z"/></g></svg>'); }
+        .bb { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23000" stroke="%23000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g></svg>'); }
+        .bq { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23000" stroke="%23000" stroke-width="1.5" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/></g></svg>'); }
+        .bk { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="%23000" stroke="%23000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7"/><path d="M12.5 30c5.5-3 14.5-3 20 0M12.5 33.5c5.5-3 14.5-3 20 0M12.5 37c5.5-3 14.5-3 20 0"/></g></svg>'); }
+        
+        /* Rest of the CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #4a7c59, #5a8c6d, #6a9c7f, #7aac91);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Grass Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to bottom, rgba(74, 124, 89, 0.8) 0%, rgba(90, 140, 109, 0.8) 30%, rgba(106, 156, 127, 0.8) 60%, rgba(122, 172, 145, 0.8) 100%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%234a7c59"/><path d="M0,20 Q25,0 50,20 T100,20 L100,100 L0,100 Z" fill="%235a8c6d"/><path d="M0,40 Q25,20 50,40 T100,40 L100,100 L0,100 Z" fill="%236a9c7f"/><path d="M0,60 Q25,40 50,60 T100,60 L100,100 L0,100 Z" fill="%237aac91"/></svg>');
+            background-size: cover;
+            background-position: center bottom;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Start Screen Styles */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .player-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .input-group label {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .game-mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .game-mode-buttons button {
+            flex: 1;
+        }
+
+        .play-button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .play-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .play-button:active {
+            transform: translateY(0);
+        }
+
+        /* Countdown Overlay */
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            transition: opacity 0.5s ease;
+        }
+
+        .countdown-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .countdown-content {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 60px 80px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .countdown-number {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .countdown-text {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            color: white;
+        }
+
+        /* Game Screen Styles */
+        .game-screen {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .player-time {
+            font-size: 1.2rem;
+        }
+
+        .score {
+            font-size: 1rem;
+            color: #ffd700;
+        }
+
+        .turn-indicator {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: #4a5568;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .chessboard-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            aspect-ratio: 1/1;
+            border: 10px solid #4a5568;
+            border-radius: 5px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+        }
+
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .square.light {
+            background-color: #f0d9b5;
+        }
+
+        .square.dark {
+            background-color: #b58863;
+        }
+
+        .square.selected {
+            background-color: #aec6cf;
+        }
+
+        .square.valid-move::after {
+            content: '';
+            position: absolute;
+            width: 25%;
+            height: 25%;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .square.valid-capture::after {
+            content: '';
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            border: 5px solid rgba(0, 0, 0, 0.3);
+            background-color: transparent;
+        }
+
+        .coordinates {
+            position: absolute;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .file-coordinates {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            position: absolute;
+            bottom: -25px;
+        }
+
+        .rank-coordinates {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 100%;
+            position: absolute;
+            left: -25px;
+            top: 0;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #4a5568;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background: #2d3748;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.primary {
+            background: #4CAF50;
+        }
+
+        button.primary:hover {
+            background: #45a049;
+        }
+
+        button.secondary {
+            background: #2196F3;
+        }
+
+        button.secondary:hover {
+            background: #0b7dda;
+        }
+
+        button.danger {
+            background: #f44336;
+        }
+
+        button.danger:hover {
+            background: #d32f2f;
+        }
+
+        .move-history {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .move-history h3 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .moves {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .move {
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .game-mode {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(76, 175, 80, 0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .loss-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(244, 67, 54, 0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .square {
+                font-size: 2rem;
+            }
+            
+            .game-info, .move-history {
+                padding: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .game-mode-buttons {
+                flex-direction: column;
+            }
+            
+            .start-content {
+                padding: 25px;
+            }
+            
+            .countdown-content {
+                padding: 40px 60px;
+            }
+            
+            .countdown-number {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-content">
+            <h2>Chess Masters</h2>
+            <p>Enter player names and start your chess battle</p>
+            
+            <div class="player-inputs">
+                <div class="input-group">
+                    <label for="whitePlayer">White Player Name</label>
+                    <input type="text" id="whitePlayer" placeholder="Enter white player name">
+                </div>
+                
+                <div class="input-group">
+                    <label for="blackPlayer">Black Player Name</label>
+                    <input type="text" id="blackPlayer" placeholder="Enter black player name">
+                </div>
+            </div>
+            
+            <div class="game-mode-buttons">
+                <button id="humanVsHuman" class="primary">Human vs Human</button>
+                <button id="humanVsAI" class="secondary">Human vs AI</button>
+            </div>
+            
+            <button class="play-button" id="playButton">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay hidden" id="countdownOverlay">
+        <div class="countdown-content">
+            <div class="countdown-number" id="countdownNumber">3</div>
+            <div class="countdown-text">Get Ready!</div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="container">
+        <header>
+            <h1>Chess Game</h1>
+            <p>Classic strategy game for two players</p>
+        </header>
+        
+        <div class="game-screen" id="gameScreen" style="display: none;">
+            <div class="game-info">
+                <div class="player-info">
+                    <div class="player-name" id="whitePlayerName">White</div>
+                    <div class="player-time">∞</div>
+                    <div class="score">Score: <span id="whiteScore">0</span></div>
+                </div>
+                <div class="turn-indicator">White's Turn</div>
+                <div class="player-info">
+                    <div class="player-name" id="blackPlayerName">Black</div>
+                    <div class="player-time">∞</div>
+                    <div class="score">Score: <span id="blackScore">0</span></div>
+                </div>
+            </div>
+            
+            <div class="chessboard-container">
+                <div class="rank-coordinates">
+                    <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+                <div class="chessboard" id="chessboard">
+                    <!-- Chessboard squares will be generated by JavaScript -->
+                </div>
+                <div class="file-coordinates">
+                    <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="newGame" class="primary">New Game</button>
+                <button id="undoMove" class="secondary">Undo Move</button>
+                <button id="flipBoard" class="secondary">Flip Board</button>
+                <button id="backToMenu" class="danger">Back to Menu</button>
+            </div>
+            
+            <div class="move-history">
+                <h3>Move History</h3>
+                <div class="moves" id="moveHistory">
+                    <!-- Move history will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="win-message" id="winMessage">Victory!</div>
+    <div class="loss-message" id="lossMessage">Defeat!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Chess pieces with custom icons
+            const pieces = {
+                'wp': { symbol: '♙', name: 'Pawn', class: 'wp' },
+                'wr': { symbol: '♖', name: 'Rook', class: 'wr' },
+                'wn': { symbol: '♘', name: 'Knight', class: 'wn' },
+                'wb': { symbol: '♗', name: 'Bishop', class: 'wb' },
+                'wq': { symbol: '♕', name: 'Queen', class: 'wq' },
+                'wk': { symbol: '♔', name: 'King', class: 'wk' },
+                'bp': { symbol: '♟', name: 'Pawn', class: 'bp' },
+                'br': { symbol: '♜', name: 'Rook', class: 'br' },
+                'bn': { symbol: '♞', name: 'Knight', class: 'bn' },
+                'bb': { symbol: '♝', name: 'Bishop', class: 'bb' },
+                'bq': { symbol: '♛', name: 'Queen', class: 'bq' },
+                'bk': { symbol: '♚', name: 'King', class: 'bk' }
+            };
+
+            // Piece values for scoring
+            const pieceValues = {
+                'p': 1, 'n': 3, 'b': 3, 'r': 5, 'q': 9, 'k': 0
+            };
+
+            // Initial board setup
+            let board = [
+                ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br'],
+                ['bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp'],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp'],
+                ['wr', 'wn', 'wb', 'wq', 'wk', 'wb', 'wn', 'wr']
+            ];
+
+            let selectedPiece = null;
+            let validMoves = [];
+            let currentPlayer = 'w'; // 'w' for white, 'b' for black
+            let moveHistory = [];
+            let boardFlipped = false;
+            let gameMode = 'humanVsHuman'; // 'humanVsHuman' or 'humanVsAI'
+            let whiteScore = 0;
+            let blackScore = 0;
+            let whitePlayerName = "White";
+            let blackPlayerName = "Black";
+            let gameActive = false;
+
+            // UI Elements
+            const startScreen = document.getElementById('startScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            const chessboard = document.getElementById('chessboard');
+            const moveHistoryElement = document.getElementById('moveHistory');
+            const turnIndicator = document.querySelector('.turn-indicator');
+            const whiteScoreElement = document.getElementById('whiteScore');
+            const blackScoreElement = document.getElementById('blackScore');
+            const whitePlayerNameElement = document.getElementById('whitePlayerName');
+            const blackPlayerNameElement = document.getElementById('blackPlayerName');
+            const winMessage = document.getElementById('winMessage');
+            const lossMessage = document.getElementById('lossMessage');
+            const countdownOverlay = document.getElementById('countdownOverlay');
+            const countdownNumber = document.getElementById('countdownNumber');
+            
+            // Start screen event listeners
+            document.getElementById('playButton').addEventListener('click', startGame);
+            document.getElementById('humanVsHuman').addEventListener('click', () => setGameMode('humanVsHuman'));
+            document.getElementById('humanVsAI').addEventListener('click', () => setGameMode('humanVsAI'));
+            document.getElementById('backToMenu').addEventListener('click', backToMenu);
+            
+            function startGame() {
+                // Get player names
+                const whiteInput = document.getElementById('whitePlayer');
+                const blackInput = document.getElementById('blackPlayer');
+                
+                whitePlayerName = whiteInput.value.trim() || "White";
+                blackPlayerName = blackInput.value.trim() || "Black";
+                
+                // Update player names in the game
+                whitePlayerNameElement.textContent = whitePlayerName;
+                blackPlayerNameElement.textContent = blackPlayerName;
+                
+                // Hide start screen and show countdown
+                startScreen.classList.add('hidden');
+                setTimeout(() => {
+                    startScreen.style.display = 'none';
+                    countdownOverlay.style.display = 'flex';
+                    setTimeout(() => {
+                        countdownOverlay.classList.remove('hidden');
+                        startCountdown();
+                    }, 50);
+                }, 500);
+            }
+            
+            function startCountdown() {
+                let count = 3;
+                countdownNumber.textContent = count;
+                
+                const countdownInterval = setInterval(() => {
+                    count--;
+                    countdownNumber.textContent = count;
+                    
+                    if (count <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownOverlay.classList.add('hidden');
+                        setTimeout(() => {
+                            countdownOverlay.style.display = 'none';
+                            gameScreen.style.display = 'flex';
+                            gameActive = true;
+                            // Initialize the game
+                            resetGame();
+                        }, 500);
+                    }
+                }, 1000);
+            }
+            
+            function backToMenu() {
+                // Show start screen and hide game screen
+                gameScreen.style.display = 'none';
+                startScreen.style.display = 'flex';
+                setTimeout(() => {
+                    startScreen.classList.remove('hidden');
+                }, 50);
+            }
+            
+            function createBoard() {
+                chessboard.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.classList.add('square');
+                        square.classList.add((row + col) % 2 === 0 ? 'light' : 'dark');
+                        square.dataset.row = boardFlipped ? 7 - row : row;
+                        square.dataset.col = boardFlipped ? 7 - col : col;
+                        
+                        const piece = board[boardFlipped ? 7 - row : row][boardFlipped ? 7 - col : col];
+                        if (piece) {
+                            const pieceElement = document.createElement('div');
+                            pieceElement.classList.add('piece-icon');
+                            pieceElement.classList.add(pieces[piece].class);
+                            square.appendChild(pieceElement);
+                            square.dataset.piece = piece;
+                        }
+                        
+                        square.addEventListener('click', () => handleSquareClick(row, col));
+                        chessboard.appendChild(square);
+                    }
+                }
+                
+                updateTurnIndicator();
+            }
+
+            function handleSquareClick(row, col) {
+                if (!gameActive) return;
+                
+                const actualRow = boardFlipped ? 7 - row : row;
+                const actualCol = boardFlipped ? 7 - col : col;
+                const piece = board[actualRow][actualCol];
+                
+                // If a piece is already selected
+                if (selectedPiece) {
+                    // Check if the clicked square is a valid move
+                    const isValidMove = validMoves.some(move => 
+                        move.row === actualRow && move.col === actualCol
+                    );
+                    
+                    if (isValidMove) {
+                        // Move the piece
+                        movePiece(selectedPiece.row, selectedPiece.col, actualRow, actualCol);
+                        clearSelection();
+                        
+                        // If playing against AI and it's AI's turn
+                        if (gameMode === 'humanVsAI' && currentPlayer === 'b') {
+                            setTimeout(makeAIMove, 500);
+                        }
+                    } else if (piece && piece[0] === currentPlayer) {
+                        // Select a different piece of the same color
+                        selectPiece(actualRow, actualCol);
+                    } else {
+                        // Clicked on an invalid square, clear selection
+                        clearSelection();
+                    }
+                } else if (piece && piece[0] === currentPlayer) {
+                    // Select a piece
+                    selectPiece(actualRow, actualCol);
+                }
+            }
+
+            function selectPiece(row, col) {
+                selectedPiece = { row, col };
+                validMoves = calculateValidMoves(row, col);
+                
+                // Update UI to show selected piece and valid moves
+                updateBoardUI();
+            }
+
+            function clearSelection() {
+                selectedPiece = null;
+                validMoves = [];
+                updateBoardUI();
+            }
+
+            function calculateValidMoves(row, col) {
+                const piece = board[row][col];
+                if (!piece) return [];
+                
+                const moves = [];
+                const color = piece[0];
+                const type = piece[1];
+                
+                switch (type) {
+                    case 'p': // Pawn
+                        const direction = color === 'w' ? -1 : 1;
+                        const startRow = color === 'w' ? 6 : 1;
+                        
+                        // Move forward one square
+                        if (isInBounds(row + direction, col) && !board[row + direction][col]) {
+                            moves.push({ row: row + direction, col });
+                            
+                            // Move forward two squares from starting position
+                            if (row === startRow && !board[row + 2 * direction][col]) {
+                                moves.push({ row: row + 2 * direction, col });
+                            }
+                        }
+                        
+                        // Capture diagonally
+                        for (const colOffset of [-1, 1]) {
+                            if (isInBounds(row + direction, col + colOffset) && 
+                                board[row + direction][col + colOffset] && 
+                                board[row + direction][col + colOffset][0] !== color) {
+                                moves.push({ row: row + direction, col: col + colOffset, capture: true });
+                            }
+                        }
+                        break;
+                        
+                    case 'r': // Rook
+                        addLinearMoves(moves, row, col, [[-1, 0], [1, 0], [0, -1], [0, 1]], color);
+                        break;
+                        
+                    case 'n': // Knight (Horse)
+                        const knightMoves = [
+                            [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                            [1, -2], [1, 2], [2, -1], [2, 1]
+                        ];
+                        addDiscreteMoves(moves, row, col, knightMoves, color);
+                        break;
+                        
+                    case 'b': // Bishop (Elephant)
+                        addLinearMoves(moves, row, col, [[-1, -1], [-1, 1], [1, -1], [1, 1]], color);
+                        break;
+                        
+                    case 'q': // Queen
+                        addLinearMoves(moves, row, col, [
+                            [-1, 0], [1, 0], [0, -1], [0, 1],
+                            [-1, -1], [-1, 1], [1, -1], [1, 1]
+                        ], color);
+                        break;
+                        
+                    case 'k': // King
+                        const kingMoves = [
+                            [-1, -1], [-1, 0], [-1, 1],
+                            [0, -1], [0, 1],
+                            [1, -1], [1, 0], [1, 1]
+                        ];
+                        addDiscreteMoves(moves, row, col, kingMoves, color);
+                        break;
+                }
+                
+                return moves;
+            }
+
+            function addLinearMoves(moves, row, col, directions, color) {
+                for (const [dr, dc] of directions) {
+                    let r = row + dr;
+                    let c = col + dc;
+                    
+                    while (isInBounds(r, c)) {
+                        if (!board[r][c]) {
+                            moves.push({ row: r, col });
+                        } else {
+                            if (board[r][c][0] !== color) {
+                                moves.push({ row: r, col, capture: true });
+                            }
+                            break;
+                        }
+                        
+                        r += dr;
+                        c += dc;
+                    }
+                }
+            }
+
+            function addDiscreteMoves(moves, row, col, moveSet, color) {
+                for (const [dr, dc] of moveSet) {
+                    const r = row + dr;
+                    const c = col + dc;
+                    
+                    if (isInBounds(r, c)) {
+                        if (!board[r][c] || board[r][c][0] !== color) {
+                            moves.push({ 
+                                row: r, 
+                                col, 
+                                capture: !!board[r][c]
+                            });
+                        }
+                    }
+                }
+            }
+
+            function isInBounds(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+
+            function movePiece(fromRow, fromCol, toRow, toCol) {
+                const piece = board[fromRow][fromCol];
+                const capturedPiece = board[toRow][toCol];
+                
+                // Update score if a piece was captured
+                if (capturedPiece) {
+                    const value = pieceValues[capturedPiece[1]];
+                    if (currentPlayer === 'w') {
+                        whiteScore += value;
+                    } else {
+                        blackScore += value;
+                    }
+                    updateScoreDisplay();
+                }
+                
+                // Update board
+                board[toRow][toCol] = piece;
+                board[fromRow][fromCol] = '';
+                
+                // Add to move history
+                const fromSquare = String.fromCharCode(97 + fromCol) + (8 - fromRow);
+                const toSquare = String.fromCharCode(97 + toCol) + (8 - toRow);
+                moveHistory.push({
+                    piece,
+                    from: { row: fromRow, col: fromCol },
+                    to: { row: toRow, col: toCol },
+                    notation: `${piece === 'wp' || piece === 'bp' ? '' : pieces[piece].name[0].toUpperCase()}${capturedPiece ? 'x' : ''}${toSquare}`
+                });
+                
+                // Switch player
+                currentPlayer = currentPlayer === 'w' ? 'b' : 'w';
+                
+                // Update UI
+                updateBoardUI();
+                updateMoveHistory();
+                updateTurnIndicator();
+                
+                // Check for game end conditions (simplified)
+                checkGameEnd();
+            }
+
+            function updateBoardUI() {
+                const squares = document.querySelectorAll('.square');
+                
+                squares.forEach(square => {
+                    // Reset classes
+                    square.classList.remove('selected', 'valid-move', 'valid-capture');
+                    
+                    const row = parseInt(square.dataset.row);
+                    const col = parseInt(square.dataset.col);
+                    const piece = board[row][col];
+                    
+                    // Update piece display
+                    square.innerHTML = '';
+                    if (piece) {
+                        const pieceElement = document.createElement('div');
+                        pieceElement.classList.add('piece-icon');
+                        pieceElement.classList.add(pieces[piece].class);
+                        square.appendChild(pieceElement);
+                        square.dataset.piece = piece;
+                    } else {
+                        delete square.dataset.piece;
+                    }
+                    
+                    // Highlight selected piece
+                    if (selectedPiece && selectedPiece.row === row && selectedPiece.col === col) {
+                        square.classList.add('selected');
+                    }
+                    
+                    // Highlight valid moves
+                    const isValidMove = validMoves.some(move => 
+                        move.row === row && move.col === col
+                    );
+                    
+                    if (isValidMove) {
+                        if (board[row][col]) {
+                            square.classList.add('valid-capture');
+                        } else {
+                            square.classList.add('valid-move');
+                        }
+                    }
+                });
+            }
+
+            function updateMoveHistory() {
+                moveHistoryElement.innerHTML = '';
+                
+                for (let i = 0; i < moveHistory.length; i += 2) {
+                    const moveNumber = Math.floor(i / 2) + 1;
+                    const whiteMove = moveHistory[i];
+                    const blackMove = moveHistory[i + 1];
+                    
+                    const moveElement = document.createElement('div');
+                    moveElement.classList.add('move');
+                    moveElement.textContent = `${moveNumber}. ${whiteMove.notation} ${blackMove ? blackMove.notation : ''}`;
+                    
+                    moveHistoryElement.appendChild(moveElement);
+                }
+                
+                // Scroll to bottom
+                moveHistoryElement.scrollTop = moveHistoryElement.scrollHeight;
+            }
+
+            function updateTurnIndicator() {
+                const playerName = currentPlayer === 'w' ? whitePlayerName : blackPlayerName;
+                turnIndicator.textContent = `${playerName}'s Turn`;
+                turnIndicator.style.background = currentPlayer === 'w' ? '#f0d9b5' : '#b58863';
+                turnIndicator.style.color = currentPlayer === 'w' ? '#000' : '#fff';
+            }
+
+            function updateScoreDisplay() {
+                whiteScoreElement.textContent = whiteScore;
+                blackScoreElement.textContent = blackScore;
+            }
+
+            function checkGameEnd() {
+                // Simplified check - a full implementation would check for checkmate and stalemate
+                const kings = { w: false, b: false };
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece[1] === 'k') {
+                            kings[piece[0]] = true;
+                        }
+                    }
+                }
+                
+                if (!kings.w) {
+                    showGameResult('black');
+                } else if (!kings.b) {
+                    showGameResult('white');
+                }
+            }
+
+            function showGameResult(winner) {
+                if (winner === 'white') {
+                    if (gameMode === 'humanVsAI') {
+                        winMessage.style.display = 'block';
+                        setTimeout(() => {
+                            winMessage.style.display = 'none';
+                        }, 3000);
+                    }
+                } else {
+                    if (gameMode === 'humanVsAI') {
+                        lossMessage.style.display = 'block';
+                        setTimeout(() => {
+                            lossMessage.style.display = 'none';
+                        }, 3000);
+                    }
+                }
+                
+                setTimeout(resetGame, 1000);
+            }
+
+            function resetGame() {
+                board = [
+                    ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br'],
+                    ['bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp'],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp'],
+                    ['wr', 'wn', 'wb', 'wq', 'wk', 'wb', 'wn', 'wr']
+                ];
+                
+                selectedPiece = null;
+                validMoves = [];
+                currentPlayer = 'w';
+                moveHistory = [];
+                whiteScore = 0;
+                blackScore = 0;
+                
+                updateScoreDisplay();
+                createBoard();
+                updateMoveHistory();
+            }
+
+            function undoMove() {
+                if (moveHistory.length === 0) return;
+                
+                const lastMove = moveHistory.pop();
+                board[lastMove.from.row][lastMove.from.col] = lastMove.piece;
+                board[lastMove.to.row][lastMove.to.col] = '';
+                
+                // If there was a capture, we'd need to restore that piece
+                // This is simplified
+                
+                currentPlayer = currentPlayer === 'w' ? 'b' : 'w';
+                
+                updateBoardUI();
+                updateMoveHistory();
+                updateTurnIndicator();
+            }
+
+            function flipBoard() {
+                boardFlipped = !boardFlipped;
+                createBoard();
+            }
+
+            function setGameMode(mode) {
+                gameMode = mode;
+                
+                // Update button styles
+                document.getElementById('humanVsHuman').classList.remove('primary');
+                document.getElementById('humanVsAI').classList.remove('primary');
+                
+                if (mode === 'humanVsHuman') {
+                    document.getElementById('humanVsHuman').classList.add('primary');
+                } else {
+                    document.getElementById('humanVsAI').classList.add('primary');
+                }
+            }
+
+            function makeAIMove() {
+                // Simple AI that makes random valid moves
+                const aiPieces = [];
+                
+                // Find all AI pieces
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece[0] === 'b') {
+                            aiPieces.push({ row, col });
+                        }
+                    }
+                }
+                
+                // Try to find a valid move
+                for (let i = 0; i < aiPieces.length; i++) {
+                    const randomIndex = Math.floor(Math.random() * aiPieces.length);
+                    const piece = aiPieces[randomIndex];
+                    const moves = calculateValidMoves(piece.row, piece.col);
+                    
+                    if (moves.length > 0) {
+                        const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                        movePiece(piece.row, piece.col, randomMove.row, randomMove.col);
+                        break;
+                    }
+                }
+            }
+
+            // Event listeners for buttons
+            document.getElementById('newGame').addEventListener('click', resetGame);
+            document.getElementById('undoMove').addEventListener('click', undoMove);
+            document.getElementById('flipBoard').addEventListener('click', flipBoard);
+
+            // Initialize the start screen
+            setGameMode('humanVsHuman');
+        });
+    </script>
+</body>
+</html>
+
+
